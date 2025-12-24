@@ -1,68 +1,142 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="style.css" />
-    <title>To-do-list</title>
+    <title>Goal Storage – 6 Mục tiêu</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 900px;
+        margin: 20px auto;
+      }
+      h1 {
+        margin-bottom: 8px;
+      }
+      .info {
+        color: #555;
+        margin-bottom: 16px;
+      }
+
+      section {
+        border: 1px solid #ccc;
+        padding: 12px;
+        margin-bottom: 16px;
+        border-radius: 6px;
+      }
+
+      .goal {
+        border: 1px solid #999;
+        padding: 8px;
+        margin-bottom: 8px;
+        border-radius: 4px;
+      }
+
+      textarea {
+        width: 100%;
+        height: 60px;
+        resize: vertical;
+      }
+
+      button {
+        margin-top: 6px;
+        margin-right: 6px;
+      }
+
+      .warning {
+        color: black;
+        font-weight: bold;
+      }
+    </style>
   </head>
   <body>
-    <h1>To-Do-List</h1>
+    <h1>Kho lưu trữ MỤC TIÊU</h1>
+    <p class="info">
+      Chỉ được phép tồn tại tối đa <b>6 mục tiêu</b> cùng lúc. Mỗi mục tiêu là
+      một định hướng, không phải việc lặt vặt.
+    </p>
+    <p id="counter"></p>
+    <p id="warning" class="warning"></p>
+
     <section>
-      <h2>1. Danh sách những công việc quan trọng(có giá trị lâu dài)</h2>
-      <ul id="ul1"></ul>
-      <input
-        id="input1"
-        type="text"
-        placeholder="Nhập công việc muốn thêm vào đây"
-      />
+      <h2>Thêm mục tiêu mới</h2>
+      <textarea
+        id="goalInput"
+        placeholder="Viết rõ mục tiêu (vì sao quan trọng, kết quả mong muốn…)"
+      ></textarea>
       <br />
-      <button id="add1">Add</button>
+      <button id="addBtn">Thêm mục tiêu</button>
     </section>
+
     <section>
-      <h2>2 Danh sách các công việc cấp bách</h2>
-      <ul id="ul2"></ul>
-      <input
-        type="text"
-        id="input2"
-        placeholder="Nhập công việc muốn thêm vào đây"
-      />
-      <br />
-      <button id="add2">Add</button>
+      <h2>Các mục tiêu đang theo đuổi</h2>
+      <div id="goalContainer"></div>
     </section>
-    <section>
-      <h2>3 Danh sách các công việc ngắn hạn</h2>
-      <ul id="ul3"></ul>
-      <input
-        type="text"
-        id="input3"
-        placeholder="Nhập công việc muốn thêm vào đây"
-      />
-      <br />
-      <button id="add3">Add</button>
-    </section>
-    <section>
-      <h2>4 Danh sách các công việc trung hạn</h2>
-      <ul id="ul4"></ul>
-      <input
-        type="text"
-        id="input4"
-        placeholder="Nhập công việc muốn thêm vào đây"
-      />
-      <br />
-      <button id="add4">Add</button>
-    </section>
-    <section>
-      <h2>5 Danh sách các công việc dài hạn</h2>
-      <ul id="ul5"></ul>
-      <input
-        type="text"
-        id="input5"
-        placeholder="Nhập công việc muốn thêm vào đây"
-      />
-      <br />
-      <button id="add5">Add</button>
-    </section>
-    <script src="main.js"></script>
+
+    <script>
+      "use strict";
+
+      const MAX_GOALS = 6;
+      const input = document.getElementById("goalInput");
+      const container = document.getElementById("goalContainer");
+      const counter = document.getElementById("counter");
+      const warning = document.getElementById("warning");
+      const addBtn = document.getElementById("addBtn");
+
+      function getGoals() {
+        return Array.from(container.children).map(
+          (div) => div.querySelector("p").textContent
+        );
+      }
+
+      function save() {
+        localStorage.setItem("goals", JSON.stringify(getGoals()));
+        updateUI();
+      }
+
+      function updateUI() {
+        const total = container.children.length;
+        counter.textContent = `Số mục tiêu hiện tại: ${total} / ${MAX_GOALS}`;
+        warning.textContent =
+          total >= MAX_GOALS
+            ? " Đã chạm giới hạn 6 mục tiêu. Muốn thêm → phải bỏ bớt."
+            : "";
+      }
+
+      function createGoal(text) {
+        const div = document.createElement("div");
+        div.className = "goal";
+
+        const p = document.createElement("p");
+        p.textContent = text;
+        div.appendChild(p);
+
+        const del = document.createElement("button");
+        del.textContent = "Xóa";
+        del.onclick = () => {
+          div.remove();
+          save();
+        };
+
+        div.appendChild(del);
+        container.appendChild(div);
+      }
+
+      addBtn.onclick = () => {
+        const text = input.value.trim();
+        if (!text) return;
+        if (container.children.length >= MAX_GOALS) return;
+
+        createGoal(text);
+        input.value = "";
+        save();
+      };
+
+      window.onload = () => {
+        const data = JSON.parse(localStorage.getItem("goals") || "[]");
+        data.forEach((text) => createGoal(text));
+        updateUI();
+      };
+    </script>
   </body>
 </html>
